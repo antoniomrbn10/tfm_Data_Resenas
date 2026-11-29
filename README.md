@@ -14,14 +14,14 @@ Cortijo Vistalegre (Cazalla de la Sierra), con autorización de los propietarios
 ├── docs/
 │   ├── guia_etiquetado.md           # qué significa "requiere atención" (ejemplos inventados)
 │   ├── protocolo_evaluacion.md      # reglas de la evaluación, fijadas antes de evaluar
+    ├── img/                        # imágenes del mockup (entrega 4)
+│       └── mockup_pantalla_principal.png
+    ├── mockup/
+│       └── pantalla_principal.html      # mockup en HTML, con reseñas inventadas
 │   └── entregas/
 │       ├── 02_datos_y_preparacion.md
 │       ├── 03_machine_learning.md
-│       └── 04_diseno_frontal_ux.md
-├── docs/img/                        # imágenes del mockup (entrega 4)
-│   └── mockup_pantalla_principal.png
-├── docs/mockup/
-│   └── pantalla_principal.html      # mockup en HTML, con reseñas inventadas
+│       └── 04_diseno_frontal_ux.md      
 ├── src/
 │   ├── pipeline.py                  # Bronze -> Silver -> Gold (entrega 2)
 │   ├── score_reviews.py             # escribe gold_predictions (entrega 3)
