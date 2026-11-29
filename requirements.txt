@@ -3,3 +3,4 @@ langdetect
 matplotlib
 transformers
 torch
+streamlit
