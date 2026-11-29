@@ -3,6 +3,8 @@ data/bronze/
 data/reviews.db
 
 # Python / Jupyter
+.venv/
+venv/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

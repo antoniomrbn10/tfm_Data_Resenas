@@ -16,10 +16,16 @@ Cortijo Vistalegre (Cazalla de la Sierra), con autorización de los propietarios
 │   ├── protocolo_evaluacion.md      # reglas de la evaluación, fijadas antes de evaluar
 │   └── entregas/
 │       ├── 02_datos_y_preparacion.md
-│       └── 03_machine_learning.md
+│       ├── 03_machine_learning.md
+│       └── 04_diseno_frontal_ux.md
+├── docs/img/                        # imágenes del mockup (entrega 4)
+│   └── mockup_pantalla_principal.png
+├── docs/mockup/
+│   └── pantalla_principal.html      # mockup en HTML, con reseñas inventadas
 ├── src/
 │   ├── pipeline.py                  # Bronze -> Silver -> Gold (entrega 2)
-│   └── score_reviews.py             # escribe gold_predictions (entrega 3)
+│   ├── score_reviews.py             # escribe gold_predictions (entrega 3)
+│   └── app.py                       # MVP en Streamlit (demo en vivo)
 ├── notebooks/
 │   ├── 02_datos.ipynb               # exploración de los datos (sin texto de reseñas)
 │   └── 03_evaluacion.ipynb          # comparación final de sistemas (sin texto de reseñas)
@@ -63,6 +69,17 @@ python src/score_reviews.py          # descarga el modelo la primera vez (~670 M
 
 La evaluación final se ejecuta en `notebooks/03_evaluacion.ipynb` (pensado para Google Colab).
 
+## MVP (Streamlit)
+
+```bash
+python src/pipeline.py --demo          # genera data/sample/demo_gold.csv (reseñas inventadas)
+streamlit run src/app.py               # la primera vez descarga el modelo (~670 MB)
+```
+
+- Sin descargar el modelo (solo avisos por estrellas): `RESENAS_SIN_MODELO=1 streamlit run src/app.py`
+- Con datos reales, solo en el ordenador del propietario: `RESENAS_DATOS=real streamlit run src/app.py`
+  (en Windows PowerShell: `$env:RESENAS_DATOS="real"; streamlit run src/app.py`)
+
 ## Sobre los datos y la privacidad
 
 - Los datos reales son reseñas de clientes. Aunque se elimina el nombre del autor (en la capa Silver), **el texto de
@@ -76,3 +93,4 @@ La evaluación final se ejecuta en `notebooks/03_evaluacion.ipynb` (pensado para
 
 - [Entrega 2 · Datos y preparación](docs/entregas/02_datos_y_preparacion.md)
 - [Entrega 3 · Machine Learning](docs/entregas/03_machine_learning.md)
+- [Entrega 4 · Diseño del frontal y experiencia de usuario](docs/entregas/04_diseno_frontal_ux.md)
