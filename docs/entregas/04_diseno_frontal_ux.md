@@ -1,7 +1,7 @@
 # Entrega 04 · Diseño del frontal y experiencia de usuario
 
 **Producto:** Reseñas AI, una bandeja que prioriza las reseñas de clientes, avisa de las que requieren atención y prepara borradores de respuesta que una persona revisa.
-**Mockup:** [`docs/img/mockup_pantalla_principal.png`](../img/mockup_pantalla_principal.png) · versión en HTML: [`pantalla_principal.html`](../mockup/pantalla_principal.html).
+**Mockup:** [`docs/img/mockup_pantalla_principal.png`](../img/mockup_pantalla_principal.png) · versión en HTML: [`pantalla_principal.html`](../mockup/pantalla_principal.html) (GitHub muestra el código; para verla como pantalla, se descarga y se abre en el navegador)..
 **Datos del mockup:** reseñas **inventadas**. Ningún texto real de clientes aparece en el repositorio.
 
 ## 1. Utilidad y valor del producto
