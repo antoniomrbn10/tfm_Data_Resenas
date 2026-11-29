@@ -43,7 +43,7 @@ flowchart TD
 
 **Recorrido de la demo (reseña nueva):** pega el texto de una reseña, elige las estrellas y pulsa *Analizar*. Recibe el nivel de aviso (alta, revisar o ninguna), la puntuación del texto y el borrador de respuesta, y puede copiarlo igual que en la bandeja.
 
-**Reseñas sin aviso:** la línea «ver todas» muestra la lista de reseñas sin aviso con su borrador ya preparado, para revisarlas rápido y copiarlas. **No se publican solas**: sin aviso no significa que sea positiva, y el MVP no tiene acceso a la API de Google para publicar. Esta pantalla secundaria no se ha maquetado en esta entrega.
+**Reseñas sin aviso:** la línea «ver todas» muestra la lista de reseñas sin aviso con su borrador ya preparado, para revisarlas rápido y copiarlas. **No se publican solas**: sin aviso no significa que sea positiva, y el MVP no tiene acceso a la API de Google para publicar. 
 
 ## 3. Diseño del frontal
 
@@ -90,10 +90,6 @@ flowchart TD
 | **Dato del borrador que no se pudo extraer** | El campo se deja vacío y resaltado para que la persona lo rellene, en lugar de inventarlo |
 | **Error al copiar o marcar** | Se conserva la selección, se explica qué ha fallado y se permite reintentar |
 
-### Validación pendiente
-
-El diseño aún no se ha probado con una persona real. La prueba prevista es la «prueba de cinco segundos» de la sesión 4, con los propietarios del restaurante: enseñarles la pantalla durante cinco segundos y preguntar *¿qué está pasando, qué dato importa y qué haría ahora?*
-
 ## 5. Continuidad hacia el MVP final
 
 **Tecnología elegida: Streamlit.** Es una herramienta en Python, que es donde ya están los datos y el modelo. Lee la base de datos, puede llamar al modelo al pulsar *Analizar* y permite una demo en vivo sin montar un servidor aparte. Frente a las alternativas:
@@ -113,7 +109,7 @@ El diseño aún no se ha probado con una persona real. La prueba prevista es la 
 | Copiar respuesta (con el bloque de código de Streamlit, que incluye botón de copiar) | Sí |
 | Marcar como atendida y descartar aviso (estado durante la sesión) | Sí |
 | *Probar con una reseña nueva* (llama al modelo) | Sí |
-| Lista «ver todas» de reseñas sin aviso | Sí, en versión básica |
+| Lista «ver todas» de reseñas sin aviso | Sí |
 | Relleno del dato del borrador mediante reglas sencillas (espera, servicio, precio, comida, limpieza); si no hay coincidencia, lo rellena la persona | Sí |
 
 ### Mejoras futuras
@@ -138,8 +134,3 @@ El diseño aún no se ha probado con una persona real. La prueba prevista es la 
 
 **Datos de la demo:** se usan las reseñas inventadas del repositorio (`data/sample/bronze_demo/`, procesadas con `python src/pipeline.py --demo`), de modo que la demo funciona sin datos reales. Con los datos reales, en el ordenador del propietario, la misma aplicación leería `data/reviews.db`.
 
-**Orden de trabajo hasta el 9 de diciembre:**
-1. Pantalla con las dos listas y el panel, leyendo los datos de demostración.
-2. Cuadro *Probar con una reseña nueva* conectado al modelo.
-3. Borrador, relleno del dato y acciones.
-4. Prueba con los propietarios, ajustes y ensayo de la demo en el ordenador con el que se presentará.
