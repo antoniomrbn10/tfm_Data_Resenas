@@ -24,7 +24,15 @@ from langdetect import DetectorFactory, detect
 
 DetectorFactory.seed = 0  # resultados reproducibles
 
-ROOT = Path(__file__).resolve().parents[1]
+def _project_root() -> Path:
+    """Encuentra la raíz tanto en el checkout como al usar el comando instalado."""
+    for candidate in (Path(__file__).resolve().parents[1], Path.cwd()):
+        if (candidate / "src").is_dir() and (candidate / "data").is_dir():
+            return candidate
+    raise RuntimeError("Ejecuta el pipeline desde la raíz del proyecto.")
+
+
+ROOT = _project_root()
 BRONZE = ROOT / "data" / "bronze"
 SAMPLE = ROOT / "data" / "sample"
 DEMO_BRONZE = SAMPLE / "bronze_demo"

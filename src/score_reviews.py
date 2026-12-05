@@ -19,7 +19,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
+def _project_root() -> Path:
+    """Encuentra la raíz tanto en el checkout como al usar el comando instalado."""
+    for candidate in (Path(__file__).resolve().parents[1], Path.cwd()):
+        if (candidate / "src").is_dir() and (candidate / "data").is_dir():
+            return candidate
+    raise RuntimeError("Ejecuta el scorer desde la raíz del proyecto.")
+
+
+ROOT = _project_root()
 DB = ROOT / "data" / "reviews.db"
 
 PRE_MODEL = "nlptown/bert-base-multilingual-uncased-sentiment"

@@ -1,6 +1,11 @@
-pandas
-langdetect
-matplotlib
-transformers
-torch
-streamlit
+# Entorno completo reproducible; pyproject.toml es la fuente de dependencias del paquete.
+numpy==2.1.3
+pandas==2.2.3
+langdetect==1.0.9
+matplotlib==3.9.2
+transformers==4.46.3
+torch==2.5.1
+streamlit==1.40.2
+pytest==8.3.4
+pytest-cov==6.0.0
+ruff==0.8.4

@@ -1,16 +1,25 @@
-# Datos reales: contienen texto de reseñas de clientes. NO subir.
+# Datos brutos y base de datos derivados de reseñas reales (privados).
 data/bronze/
 data/reviews.db
 
-# Python / Jupyter
+# Entornos y cachés de Python/Jupyter.
 .venv/
 venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 
-# Secretos
+# Cobertura y secretos.
+.coverage
+coverage.xml
+htmlcov/
 .env
-
-# Hojas de etiquetado con texto real de clientes
+.env.*
+!.env.example
 *PRIVADO*
+
+# Artefactos locales de modelos.
+models/
