@@ -138,6 +138,7 @@ Se repite el cálculo tratando las 2 reseñas excluidas (1-2 estrellas, que los 
 3. Evaluación: ejecutar `notebooks/03_evaluacion.ipynb` (en Colab). Genera `holdout_resultados.csv` y `resultados_comparacion.csv` (sin texto, guardados en `resultados/`) y un fichero privado con los casos a leer, que no se sube.
 4. Salida para el producto: `python src/score_reviews.py` escribe `gold_predictions`.
 5. Seguimiento local comparable: `python scripts/track_evaluation.py` compara B1, B2, M y C usando las etiquetas y predicciones existentes. Archiva métricas agregadas, versión del dataset y revisión del código en `data/evaluation_runs/`; el directorio se excluye de Git porque el ID puede corresponder a datos privados.
+6. Inferencia de un lote de entrada externo: `python scripts/predict_batch.py data/sample/inference_example.csv results/predicciones_demo.csv`. El contrato de entrada requiere `review_id`, `rating` (entero de 1 a 5) y `text` (texto o vacío); la salida conserva esas columnas y agrega alertas, versión de modelo y hash del archivo de entrada.
 
 El registro en `models/registry.json` identifica la versión preentrenada usada
 como baseline activo y su firma. El código fija la revisión de Hugging Face para

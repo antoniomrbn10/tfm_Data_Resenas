@@ -3,6 +3,7 @@ data/bronze/
 data/reviews.db
 data/bronze_manifest.json
 data/evaluation_runs/
+results/predicciones_*.csv
 
 # Entornos y cachés de Python/Jupyter.
 .venv/

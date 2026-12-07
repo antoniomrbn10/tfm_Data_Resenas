@@ -35,7 +35,7 @@ resenas-track-evaluation = "evaluation_tracking:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
-py-modules = ["pipeline", "score_reviews", "data_contract", "data_version", "model_registry", "evaluation_tracking"]
+py-modules = ["pipeline", "score_reviews", "data_contract", "data_version", "model_registry", "evaluation_tracking", "predict_batch"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

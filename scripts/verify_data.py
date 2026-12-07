@@ -19,6 +19,7 @@ PUBLIC_FILES = [
     "data/sample/demo_silver.csv",
     "data/sample/demo_gold.csv",
     "data/sample/holdout_ids.csv",
+    "data/sample/inference_example.csv",
     "data/holdout_labels.csv",
     "resultados/holdout_resultados.csv",
     "resultados/resultados_comparacion.csv",

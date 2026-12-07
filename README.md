@@ -21,11 +21,13 @@ autorización de sus propietarios.
 │   ├── data_version.py                # SHA-256 de muestras públicas y Bronze privado
 │   ├── model_registry.py              # carga y valida la versión activa del modelo
 │   ├── evaluation_tracking.py          # compara sistemas y archiva métricas agregadas
+│   ├── predict_batch.py                 # contrato y predicción batch desde CSV
 │   └── app.py                         # MVP interactivo con Streamlit
 ├── scripts/
 │   ├── verify_data.py                 # verifica/actualiza manifiesto público sintético
 │   ├── fingerprint_private_data.py    # crea fingerprint local no versionado
-│   └── track_evaluation.py             # registra una ejecución de evaluación
+│   ├── track_evaluation.py             # registra una ejecución de evaluación
+│   └── predict_batch.py                # CLI de inferencia batch
 ├── models/
 │   ├── registry.json                   # baseline, revisión y firma del modelo
 │   └── README.md                       # política del registro de modelos
@@ -66,6 +68,7 @@ autorización de sus propietarios.
         ├── demo_silver.csv
         ├── demo_gold.csv
         ├── holdout_ids.csv             # identificadores hash; sin texto
+        ├── inference_example.csv        # ejemplo sintético para inferencia
         └── manifest.json               # hashes de la demo pública permitida
 ```
 
@@ -208,6 +211,22 @@ identificadores por fila. Se escribe en `data/evaluation_runs/`, excluido de Git
 porque puede contener el hash de una versión de datos privada. El histórico local
 se conserva para comparar ejecuciones; revisa y anonimiza cualquier evidencia
 antes de publicarla.
+
+## Inferencia batch consumible
+
+El comando `scripts/predict_batch.py` acepta CSV con `review_id`, `rating` y
+`text`, valida IDs y valoraciones y rechaza el lote con un error claro si el
+contrato no se cumple. Conserva las columnas de entrada y agrega las alertas,
+la versión exacta del modelo y el SHA-256 del CSV de entrada:
+
+```bash
+python scripts/predict_batch.py data/sample/inference_example.csv results/predicciones_demo.csv
+```
+
+El ejemplo contiene solo reseñas inventadas. La inferencia carga una vez el
+modelo fijado en `models/registry.json` para procesar el lote completo. Los CSV
+de salida están excluidos por `.gitignore`; no publiques entradas ni predicciones
+que contengan reseñas reales.
 
 ## Datos y privacidad
 

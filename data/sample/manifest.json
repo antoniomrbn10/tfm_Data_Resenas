@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "dataset_id": "demo-sha256:8f7aa0777e8e89de12ff728e759d051edc422e20a1376809b10c3e35298acd56",
+  "dataset_id": "demo-sha256:2ed61a3c7388be25f34d2b54ecfbdf6cfe6195447d7b7b55660b747c926ca020",
   "kind": "synthetic_public_demo",
   "files": [
     {
@@ -32,6 +32,11 @@
       "path": "data/sample/holdout_ids.csv",
       "sha256": "6e829d0a1cb1d95fee72bd9ad414e425c445bd5a62186b8648990c4631b34b7e",
       "bytes": 2659
+    },
+    {
+      "path": "data/sample/inference_example.csv",
+      "sha256": "ddb53fa943be1d777b561d5fb226dd57e312b27c622d3d1eedaebf3824bb3a59",
+      "bytes": 152
     },
     {
       "path": "resultados/holdout_resultados.csv",

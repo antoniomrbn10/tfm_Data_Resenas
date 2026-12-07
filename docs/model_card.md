@@ -10,6 +10,7 @@
   y usada por el código de inferencia. Véanse los
   [archivos de esa revisión](https://huggingface.co/nlptown/bert-base-multilingual-uncased-sentiment/tree/8f6f4e3a8f70be4b65d3a4a8762b6d781cda240d).
 - **Integración:** `src/score_reviews.py`, función `hf_scorer()`.
+- **Uso batch:** `scripts/predict_batch.py`, CSV con `review_id`, `rating` y `text`; la salida conserva la entrada y añade `stars_alert`, `text_score`, `text_alert`, `alert_level`, `model_version` y `dataset_version`.
 
 ## Uso previsto
 
