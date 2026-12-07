@@ -22,6 +22,9 @@ from pathlib import Path
 import pandas as pd
 from langdetect import DetectorFactory, detect
 
+from data_contract import validate_gold, validate_raw_reviews, validate_silver
+from data_version import verify_private_manifest
+
 DetectorFactory.seed = 0  # resultados reproducibles
 
 def _project_root() -> Path:
@@ -88,6 +91,7 @@ def anon_id(name: str) -> str:
 
 
 def build_silver(raw: list[dict]) -> pd.DataFrame:
+    validate_raw_reviews(raw)
     rows = []
     for r in raw:
         original, translation = split_comment(r.get("comment"))
@@ -111,7 +115,9 @@ def build_silver(raw: list[dict]) -> pd.DataFrame:
     df["updated_at"] = pd.to_datetime(df["updated_at"], utc=True, format="ISO8601")
     df["reply_time"] = pd.to_datetime(df["reply_time"], utc=True, format="ISO8601")
     df["was_edited"] = df["updated_at"] != df["created_at"]
-    return df.sort_values("created_at").reset_index(drop=True)
+    df = df.sort_values("created_at").reset_index(drop=True)
+    validate_silver(df)
+    return df
 
 
 # --------------------------------------------------------------------------
@@ -141,6 +147,7 @@ def build_gold(silver: pd.DataFrame) -> pd.DataFrame:
             "reply_text": silver["reply_text"],
         }
     )
+    validate_gold(g)
     return g
 
 
@@ -168,6 +175,7 @@ def run_demo() -> None:
 
 
 def main() -> None:
+    dataset_version = verify_private_manifest(BRONZE, ROOT / "data" / "bronze_manifest.json")
     raw = read_bronze()
     silver = build_silver(raw)
     gold = build_gold(silver)
@@ -181,6 +189,13 @@ def main() -> None:
         gold.to_sql("gold_reviews", con, if_exists="replace", index=False)
         holdout = build_holdout(gold)
         holdout.to_sql("holdout_reviews", con, if_exists="replace", index=False)
+        pd.DataFrame(
+            [{
+                "dataset_version": dataset_version,
+                "holdout_fraction": HOLDOUT_FRAC,
+                "holdout_seed": HOLDOUT_SEED,
+            }]
+        ).to_sql("dataset_metadata", con, if_exists="replace", index=False)
 
     SAMPLE.mkdir(parents=True, exist_ok=True)
     holdout.to_csv(SAMPLE / "holdout_ids.csv", index=False)  # solo ids hash, sin texto

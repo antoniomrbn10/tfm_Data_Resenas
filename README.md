@@ -17,15 +17,23 @@ autorización de sus propietarios.
 ├── src/
 │   ├── pipeline.py                    # ETL Bronze -> Silver -> Gold y hold-out
 │   ├── score_reviews.py               # scoring batch y escritura de gold_predictions
+│   ├── data_contract.py               # esquema, rangos e integridad de las capas
+│   ├── data_version.py                # SHA-256 de muestras públicas y Bronze privado
 │   └── app.py                         # MVP interactivo con Streamlit
+├── scripts/
+│   ├── verify_data.py                 # verifica/actualiza manifiesto público sintético
+│   └── fingerprint_private_data.py    # crea fingerprint local no versionado
 ├── tests/
 │   ├── test_pipeline.py               # ETL, anonimización y hold-out determinista
-│   └── test_scoring.py                # contrato de scoring con scorer sintético
+│   ├── test_scoring.py                # scoring con scorer sintético y linaje de datos
+│   ├── test_data_contract.py          # campos, rangos, esquema y coherencia
+│   └── test_data_version.py           # hashes e integridad sin datos reales
 ├── notebooks/
 │   ├── 02_datos.ipynb                 # exploración de datos
 │   └── 03_evaluacion.ipynb            # evaluación comparativa de sistemas
 ├── docs/
 │   ├── model_card.md                  # uso previsto, métricas, riesgos y limitaciones
+│   ├── data_reproducibility.md        # versiones, linaje y privacidad de datasets
 │   ├── guia_etiquetado.md             # criterio humano para las etiquetas
 │   ├── protocolo_evaluacion.md        # protocolo fijado antes de evaluar
 │   ├── img/
@@ -49,20 +57,62 @@ autorización de sus propietarios.
         │   └── demo_reviews_2.json
         ├── demo_silver.csv
         ├── demo_gold.csv
-        └── holdout_ids.csv             # identificadores hash; sin texto
+        ├── holdout_ids.csv             # identificadores hash; sin texto
+        └── manifest.json               # hashes de la demo pública permitida
 ```
 
 `data/bronze/` y `data/reviews.db` se crean localmente a partir de la exportación
 privada y están excluidos por `.gitignore`; no deben subirse al repositorio.
+El fingerprint privado queda en `data/bronze_manifest.json`, también excluido.
 `uv.lock` se genera en la raíz al ejecutar `uv lock` y debe añadirse al control de
 versiones para fijar también las dependencias transitivas.
+
+## Versionado, validación y linaje de datos
+
+El proyecto no entrena pesos propios: usa un clasificador preentrenado de Hugging
+Face. Por ello no se afirma que exista un entrenamiento interno ligado a un
+dataset. Sí se registra qué dataset de entrada alimenta el pipeline y cada
+predicción.
+
+La demo pública se identifica en `data/sample/manifest.json`. Contiene hashes
+SHA-256 de una lista explícita de archivos sintéticos y agregados públicos. Para
+verificar que siguen íntegros, ejecuta desde la raíz:
+
+```bash
+python scripts/verify_data.py
+```
+
+Si cambias intencionadamente esos archivos públicos (y confirmas que son
+sintéticos o no contienen texto privado), puedes recalcular el manifiesto con
+`python scripts/verify_data.py --write` y revisar el diff antes del commit.
+
+Para los datos reales, genera **solo en tu ordenador autorizado** un fingerprint
+local:
+
+```bash
+python scripts/fingerprint_private_data.py
+```
+
+Guarda y protege la exportación original de Takeout. El manifiesto local
+`data/bronze_manifest.json` contiene el número y tamaño de archivos y sus hashes,
+pero no sus nombres ni reseñas; `.gitignore` lo excluye. No es una copia de
+seguridad y no permite reconstruir los datos: sirve para detectar cambios y fijar
+la versión empleada. Si actualizas Bronze, vuelve a generarlo antes de ejecutar
+el pipeline. El pipeline compara el fingerprint y guarda su ID junto a la semilla
+y proporción del hold-out en `dataset_metadata`; `gold_predictions` registra el
+mismo `dataset_version`.
+
+`src/data_contract.py` valida los campos mínimos de Bronze, las valoraciones de
+1 a 5, fechas válidas, claves únicas, rangos y coherencia de las capas Silver y
+Gold. Las pruebas ejercitan esos contratos con registros ficticios. El detalle
+está en [reproducibilidad de datos](docs/data_reproducibility.md).
 
 ## Qué hace cada componente
 
 | Componente | Entrada | Salida |
 |---|---|---|
-| `src/pipeline.py` | `data/bronze/*.json` o Bronze sintético con `--demo` | SQLite con `silver_reviews`, `gold_reviews`, `holdout_reviews`; en demo, CSV Silver/Gold |
-| `src/score_reviews.py` | `gold_reviews` de `data/reviews.db` | tabla `gold_predictions` en la misma base |
+| `src/pipeline.py` | `data/bronze/*.json` o Bronze sintético con `--demo` | SQLite con Silver, Gold, hold-out y `dataset_metadata`; en demo, CSV Silver/Gold |
+| `src/score_reviews.py` | `gold_reviews` y versión de Bronze verificada | tabla `gold_predictions` con `model_version` y `dataset_version` |
 | `src/app.py` | Demo Gold o tablas de SQLite | interfaz Streamlit para revisar avisos y editar borradores |
 
 Las reseñas de 1–3 estrellas se priorizan por estrellas. El modelo de texto añade
@@ -99,7 +149,8 @@ Desde la raíz del repositorio:
 # Demo con reseñas inventadas incluidas en el repositorio
 python src/pipeline.py --demo
 
-# Flujo real (solo en el equipo autorizado): crea antes data/bronze/*.json
+# Flujo real (solo en el equipo autorizado): primero exporta los datos a data/bronze/
+python scripts/fingerprint_private_data.py
 python src/pipeline.py
 python src/score_reviews.py
 
@@ -125,8 +176,9 @@ python -m pytest --cov=pipeline --cov=score_reviews --cov-report=term-missing
 
 Los tests construyen sus entradas ficticias en memoria o en directorios temporales.
 Comprueban conversión de datos, deduplicación, anonimización del identificador,
-exclusión del perfil del autor de Silver, hold-out determinista y contrato del
-scoring con una función sustituta. No abren `data/bronze/` ni `data/reviews.db`.
+contratos de campos, fechas y rangos, exclusión del perfil del autor de Silver,
+hold-out determinista, integridad de manifests y contrato del scoring con una
+función sustituta. No abren `data/bronze/` ni `data/reviews.db`.
 
 ## Datos y privacidad
 

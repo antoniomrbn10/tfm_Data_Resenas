@@ -34,7 +34,7 @@ resenas-score = "score_reviews:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
-py-modules = ["pipeline", "score_reviews"]
+py-modules = ["pipeline", "score_reviews", "data_contract", "data_version"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

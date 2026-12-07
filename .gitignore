@@ -1,6 +1,7 @@
 # Datos brutos y base de datos derivados de reseñas reales (privados).
 data/bronze/
 data/reviews.db
+data/bronze_manifest.json
 
 # Entornos y cachés de Python/Jupyter.
 .venv/
@@ -23,3 +24,4 @@ htmlcov/
 
 # Artefactos locales de modelos.
 models/
+*.egg-info/

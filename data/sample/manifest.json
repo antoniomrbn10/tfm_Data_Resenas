@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "dataset_id": "demo-sha256:8f7aa0777e8e89de12ff728e759d051edc422e20a1376809b10c3e35298acd56",
+  "kind": "synthetic_public_demo",
+  "files": [
+    {
+      "path": "data/holdout_labels.csv",
+      "sha256": "9400898501ccb7e1232896d6f4982f7ab64a2b800c930199bc08a06df0433b5b",
+      "bytes": 2321
+    },
+    {
+      "path": "data/sample/bronze_demo/demo_reviews_1.json",
+      "sha256": "9da39b49f4bc28970c3ef7accf60263edcc812b100b0c2c647eff541128e5895",
+      "bytes": 3163
+    },
+    {
+      "path": "data/sample/bronze_demo/demo_reviews_2.json",
+      "sha256": "d591e979d289c32e7be2460b65cb3aab0edf22040361d90d0a0f25126047ab4d",
+      "bytes": 1515
+    },
+    {
+      "path": "data/sample/demo_gold.csv",
+      "sha256": "aea8973cacf794c8bd1a9da3a85fb055af9806b1e156bd2bded51cc3922da118",
+      "bytes": 1409
+    },
+    {
+      "path": "data/sample/demo_silver.csv",
+      "sha256": "6fc269a02d893c209f7aa24f9b2bcbb18f2b44997fd3b6ae0177d8ab7f06aa98",
+      "bytes": 2065
+    },
+    {
+      "path": "data/sample/holdout_ids.csv",
+      "sha256": "6e829d0a1cb1d95fee72bd9ad414e425c445bd5a62186b8648990c4631b34b7e",
+      "bytes": 2659
+    },
+    {
+      "path": "resultados/holdout_resultados.csv",
+      "sha256": "19d21c00b5ef31f83bb1bfdd1130bad8be905e11f93c026d3c1aef6733e39310",
+      "bytes": 4053
+    },
+    {
+      "path": "resultados/resultados_comparacion.csv",
+      "sha256": "e6dc91d6f3576370829c7809afaa5a011d38a7504aae987fc6cc4b29eabecbb2",
+      "bytes": 401
+    }
+  ]
+}

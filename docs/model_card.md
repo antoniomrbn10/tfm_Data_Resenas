@@ -54,3 +54,11 @@ Las dependencias están declaradas en `pyproject.toml` y `requirements.txt`. La
 versión/revisión exacta del modelo de Hugging Face y un hash del artefacto no se
 persisten aún en cada ejecución. El seguimiento del modelo y de los datos por
 ejecución queda como mejora MLOps posterior.
+
+La versión de Bronze se verifica localmente con un fingerprint SHA-256 excluido
+del repositorio. El pipeline fija esa versión en `dataset_metadata` y el scorer
+la copia a cada predicción (`dataset_version`). Este proyecto emplea un modelo
+preentrenado y no ajusta sus pesos con las reseñas; por tanto, ese linaje no debe
+interpretarse como una versión de entrenamiento. Consulta
+[`docs/data_reproducibility.md`](data_reproducibility.md) para el alcance y las
+limitaciones del manifiesto.
