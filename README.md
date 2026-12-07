@@ -19,15 +19,23 @@ autorización de sus propietarios.
 │   ├── score_reviews.py               # scoring batch y escritura de gold_predictions
 │   ├── data_contract.py               # esquema, rangos e integridad de las capas
 │   ├── data_version.py                # SHA-256 de muestras públicas y Bronze privado
+│   ├── model_registry.py              # carga y valida la versión activa del modelo
+│   ├── evaluation_tracking.py          # compara sistemas y archiva métricas agregadas
 │   └── app.py                         # MVP interactivo con Streamlit
 ├── scripts/
 │   ├── verify_data.py                 # verifica/actualiza manifiesto público sintético
-│   └── fingerprint_private_data.py    # crea fingerprint local no versionado
+│   ├── fingerprint_private_data.py    # crea fingerprint local no versionado
+│   └── track_evaluation.py             # registra una ejecución de evaluación
+├── models/
+│   ├── registry.json                   # baseline, revisión y firma del modelo
+│   └── README.md                       # política del registro de modelos
 ├── tests/
 │   ├── test_pipeline.py               # ETL, anonimización y hold-out determinista
 │   ├── test_scoring.py                # scoring con scorer sintético y linaje de datos
 │   ├── test_data_contract.py          # campos, rangos, esquema y coherencia
-│   └── test_data_version.py           # hashes e integridad sin datos reales
+│   ├── test_data_version.py           # hashes e integridad sin datos reales
+│   ├── test_model_registry.py         # versión activa y firma
+│   └── test_evaluation_tracking.py    # métricas agregadas
 ├── notebooks/
 │   ├── 02_datos.ipynb                 # exploración de datos
 │   └── 03_evaluacion.ipynb            # evaluación comparativa de sistemas
@@ -179,6 +187,27 @@ Comprueban conversión de datos, deduplicación, anonimización del identificado
 contratos de campos, fechas y rangos, exclusión del perfil del autor de Silver,
 hold-out determinista, integridad de manifests y contrato del scoring con una
 función sustituta. No abren `data/bronze/` ni `data/reviews.db`.
+
+## Registro del modelo y seguimiento de evaluación
+
+`models/registry.json` registra el baseline preentrenado, su revisión inmutable,
+la firma del clasificador y el contrato que consume el producto. El código carga
+el modelo desde esa revisión fija. No se entrena ni se ajusta un modelo propio:
+el conjunto etiquetado es demasiado pequeño para justificarlo.
+
+Después de generar `gold_predictions`, puedes registrar una comparación con las
+reglas de estrellas, el clasificador de texto y su combinación:
+
+```bash
+python scripts/track_evaluation.py
+```
+
+El informe guarda la versión del dataset, la revisión del código y métricas
+agregadas (precisión, recall, F1 y matriz de confusión). No incluye reseñas ni
+identificadores por fila. Se escribe en `data/evaluation_runs/`, excluido de Git
+porque puede contener el hash de una versión de datos privada. El histórico local
+se conserva para comparar ejecuciones; revisa y anonimiza cualquier evidencia
+antes de publicarla.
 
 ## Datos y privacidad
 

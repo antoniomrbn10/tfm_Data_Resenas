@@ -5,9 +5,10 @@
 - **Modelo:** `nlptown/bert-base-multilingual-uncased-sentiment`.
 - **Tipo:** Transformer multilingüe preentrenado para clasificación de sentimiento
   en cinco niveles de estrellas.
-- **Versión:** identificada actualmente por el nombre del repositorio de Hugging
-  Face. El código aún no fija un revision/commit concreto; fijarlo es una mejora
-  pendiente para que una descarga futura reproduzca exactamente los pesos.
+- **Versión:** revisión inmutable `8f6f4e3a8f70be4b65d3a4a8762b6d781cda240d`,
+  guardada junto a la firma en [`models/registry.json`](../models/registry.json)
+  y usada por el código de inferencia. Véanse los
+  [archivos de esa revisión](https://huggingface.co/nlptown/bert-base-multilingual-uncased-sentiment/tree/8f6f4e3a8f70be4b65d3a4a8762b6d781cda240d).
 - **Integración:** `src/score_reviews.py`, función `hf_scorer()`.
 
 ## Uso previsto
@@ -50,10 +51,12 @@ debe interpretarse como probabilidad real de que una reseña sea crítica.
 
 ## Entorno y reproducibilidad
 
-Las dependencias están declaradas en `pyproject.toml` y `requirements.txt`. La
-versión/revisión exacta del modelo de Hugging Face y un hash del artefacto no se
-persisten aún en cada ejecución. El seguimiento del modelo y de los datos por
-ejecución queda como mejora MLOps posterior.
+Las dependencias están declaradas en `pyproject.toml` y `requirements.txt`. El
+registro ligero conserva la revisión del modelo, su papel de baseline activo y
+su firma. Los informes locales de evaluación guardan el hash del dataset, la
+revisión del código y métricas agregadas, sin reseñas ni IDs por fila. La revisión
+del modelo queda fijada, aunque no se calcula un checksum local del archivo de
+pesos descargado.
 
 La versión de Bronze se verifica localmente con un fingerprint SHA-256 excluido
 del repositorio. El pipeline fija esa versión en `dataset_metadata` y el scorer

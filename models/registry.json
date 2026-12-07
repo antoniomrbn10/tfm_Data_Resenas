@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "registered_model": "resenas-sentiment",
+  "description": "Modelo preentrenado usado como baseline activo; no se ajusta con reseñas del proyecto.",
+  "versions": [
+    {
+      "version": "1.0.0",
+      "role": "baseline",
+      "status": "active",
+      "source": {
+        "provider": "huggingface",
+        "repository": "nlptown/bert-base-multilingual-uncased-sentiment",
+        "revision": "8f6f4e3a8f70be4b65d3a4a8762b6d781cda240d",
+        "license": "MIT"
+      },
+      "task": "text-classification",
+      "signature": {
+        "inputs": {"text": {"type": "string"}},
+        "outputs": {
+          "star_probabilities": {"type": "array<number>", "length": 5},
+          "text_score_le_3_stars": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      },
+      "product_contract": {
+        "inputs": {
+          "rating": {"type": "integer", "minimum": 1, "maximum": 5},
+          "text": {"type": "string", "nullable": true}
+        },
+        "outputs": {
+          "stars_alert": {"type": "integer", "values": [0, 1]},
+          "text_score": {"type": "number", "minimum": 0, "maximum": 1, "nullable": true},
+          "text_alert": {"type": "integer", "values": [0, 1]},
+          "alert_level": {"type": "string", "values": ["alta", "revisar", "ninguna"]}
+        }
+      },
+      "decision_policy": {
+        "stars_max": 3,
+        "model_max_stars": 3,
+        "text_threshold": 0.5
+      }
+    }
+  ]
+}

@@ -135,5 +135,13 @@ Se repite el cálculo tratando las 2 reseñas excluidas (1-2 estrellas, que los 
 
 1. Gold y conjunto reservado: `python src/pipeline.py` (entrega 2).
 2. Etiquetas del reservado: `data/holdout_labels.csv` (solo identificadores y etiqueta, sin texto).
-3. Evaluación: ejecutar `notebooks/03_evaluacion.ipynb` (en Colab). Genera `holdout_resultados.csv` y `resultados_comparacion.csv` (sin texto, guardados en `results/`) y un fichero privado con los casos a leer, que no se sube.
+3. Evaluación: ejecutar `notebooks/03_evaluacion.ipynb` (en Colab). Genera `holdout_resultados.csv` y `resultados_comparacion.csv` (sin texto, guardados en `resultados/`) y un fichero privado con los casos a leer, que no se sube.
 4. Salida para el producto: `python src/score_reviews.py` escribe `gold_predictions`.
+5. Seguimiento local comparable: `python scripts/track_evaluation.py` compara B1, B2, M y C usando las etiquetas y predicciones existentes. Archiva métricas agregadas, versión del dataset y revisión del código en `data/evaluation_runs/`; el directorio se excluye de Git porque el ID puede corresponder a datos privados.
+
+El registro en `models/registry.json` identifica la versión preentrenada usada
+como baseline activo y su firma. El código fija la revisión de Hugging Face para
+que las inferencias futuras carguen la misma versión. No hay entrenamiento propio
+ni promoción challenger/champion: el proyecto carece de una candidata entrenada
+con datos suficientes, por lo que inventar ese flujo daría una impresión falsa
+de madurez.

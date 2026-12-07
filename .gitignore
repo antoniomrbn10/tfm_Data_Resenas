@@ -2,10 +2,12 @@
 data/bronze/
 data/reviews.db
 data/bronze_manifest.json
+data/evaluation_runs/
 
 # Entornos y cachés de Python/Jupyter.
 .venv/
 venv/
+*.egg-info/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -22,6 +24,7 @@ htmlcov/
 !.env.example
 *PRIVADO*
 
-# Artefactos locales de modelos.
-models/
-*.egg-info/
+# Los pesos quedan en la caché local; se versiona solo el registro de metadatos.
+models/*
+!models/README.md
+!models/registry.json

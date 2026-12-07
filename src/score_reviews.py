@@ -20,6 +20,7 @@ import numpy as np
 import pandas as pd
 
 from data_version import verify_private_manifest
+from model_registry import get_active_model
 
 def _project_root() -> Path:
     """Encuentra la raíz tanto en el checkout como al usar el comando instalado."""
@@ -33,7 +34,10 @@ ROOT = _project_root()
 DB = ROOT / "data" / "reviews.db"
 DATA_MANIFEST = ROOT / "data" / "bronze_manifest.json"
 
-PRE_MODEL = "nlptown/bert-base-multilingual-uncased-sentiment"
+MODEL_RECORD = get_active_model()
+PRE_MODEL = MODEL_RECORD["source"]["repository"]
+MODEL_REVISION = MODEL_RECORD["source"]["revision"]
+MODEL_VERSION = f"{PRE_MODEL}@{MODEL_REVISION}"
 STARS_MAX = 3          # alerta por estrellas si rating <= 3
 MODEL_MAX_STARS = 3    # el modelo puntúa P(<= 3 estrellas)
 TEXT_THRESHOLD = 0.5   # umbral por defecto del modelo (fijado en docs/protocolo_evaluacion.md)
@@ -43,7 +47,8 @@ def hf_scorer():
     """Devuelve una función texts -> scores (probabilidad de <= MODEL_MAX_STARS estrellas)."""
     from transformers import pipeline  # import tardío: solo hace falta al puntuar
 
-    clf = pipeline("text-classification", model=PRE_MODEL, top_k=None, truncation=True, max_length=256)
+    clf = pipeline("text-classification", model=PRE_MODEL, revision=MODEL_REVISION,
+                   top_k=None, truncation=True, max_length=256)
 
     def score(texts: list[str]) -> np.ndarray:
         out = clf(list(texts), batch_size=16)
@@ -65,7 +70,7 @@ def build_predictions(gold: pd.DataFrame, scorer, dataset_version: str = "unspec
     out["text_alert"] = (out["text_score"] >= TEXT_THRESHOLD).astype(int)  # NaN -> 0 (sin texto, sin aviso de texto)
     out["alert_level"] = np.where(out["stars_alert"] == 1, "alta",
                           np.where(out["text_alert"] == 1, "revisar", "ninguna"))
-    out["model_version"] = PRE_MODEL
+    out["model_version"] = MODEL_VERSION
     out["dataset_version"] = dataset_version
     return out
 
