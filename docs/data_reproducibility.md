@@ -12,7 +12,9 @@ lo almacena ni permite recuperarlo.
 
 La demo se limita a registros ficticios y a resultados agregados permitidos.
 `data/sample/manifest.json` identifica los archivos de una lista fija con SHA-256,
-tamaño y un ID agregado. La lista se declara en `scripts/verify_data.py`; el
+tamaño y un ID agregado. Los hashes y tamaños de estos archivos de texto
+normalizan finales de línea para que el manifiesto coincida en Windows y Linux;
+el fingerprint privado conserva los bytes originales. La lista se declara en `scripts/verify_data.py`; el
 verificador falla si falta un archivo, cambia su contenido o aparece una ruta
 extra en el manifiesto.
 

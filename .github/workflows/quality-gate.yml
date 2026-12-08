@@ -1,0 +1,110 @@
+name: Quality Gate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install project and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Lint
+        run: ruff check src scripts tests
+
+      - name: Verify public synthetic-data manifest
+        run: python scripts/verify_data.py
+
+      - name: Run tests with coverage gate
+        run: python -m pytest --cov=pipeline --cov=score_reviews --cov-fail-under=60
+
+      - name: Smoke-check batch contract without downloading model weights
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+
+          import numpy as np
+          import pandas as pd
+
+          from predict_batch import run_batch, validate_batch
+
+          root = Path.cwd()
+          example = root / "data" / "sample" / "inference_example.csv"
+          frame = pd.read_csv(example, dtype={"review_id": "string", "text": "string"})
+          with TemporaryDirectory() as temporary_directory:
+              output = Path(temporary_directory) / "predictions.csv"
+              predictions = run_batch(
+                  example,
+                  output,
+                  scorer=lambda texts: np.full(len(texts), 0.6),
+              )
+              assert len(predictions) == len(frame)
+              assert {"alert_level", "model_version", "dataset_version"}.issubset(predictions.columns)
+              assert output.is_file()
+          try:
+              validate_batch(pd.DataFrame({"review_id": ["bad"], "rating": [8], "text": ["x"]}))
+          except ValueError:
+              pass
+          else:
+              raise AssertionError("El contrato debe rechazar ratings fuera de 1 a 5")
+          print("Contrato batch válido; rechaza rating fuera de rango")
+          PY
+
+      - name: Build Docker image
+        run: docker build --tag resenas-ai:ci .
+
+  security:
+    name: Dependency and secret scans
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Audit pinned dependencies
+        continue-on-error: true
+        run: |
+          python -m pip install pip-audit==2.10.1
+          pip-audit -r requirements.txt
+
+      - name: Detect secrets
+        run: |
+          python -m pip install detect-secrets==1.5.0
+          detect-secrets scan --all-files > "$RUNNER_TEMP/detect-secrets.json"
+          python - "$RUNNER_TEMP/detect-secrets.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          results = report.get("results", {})
+          if results:
+              print("Potential secrets found (path and detector only):")
+              for path, findings in sorted(results.items()):
+                  detectors = sorted({item.get("type", "unknown") for item in findings})
+                  print(f"- {path}: {', '.join(detectors)}")
+              raise SystemExit(1)
+          print("No potential secrets detected")
+          PY

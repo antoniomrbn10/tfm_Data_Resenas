@@ -20,7 +20,7 @@ ml = [
   "torch==2.5.1",
   "transformers==4.46.3",
 ]
-app = ["streamlit==1.40.2"]
+app = ["streamlit==1.68.0"]
 notebooks = ["matplotlib==3.9.2"]
 dev = [
   "pytest==8.3.4",

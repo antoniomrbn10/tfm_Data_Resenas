@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from data_version import sha256_file
-from score_reviews import MODEL_VERSION, build_predictions, hf_scorer
+from score_reviews import build_predictions, hf_scorer
 
 
 REQUIRED_COLUMNS = {"review_id", "rating", "text"}

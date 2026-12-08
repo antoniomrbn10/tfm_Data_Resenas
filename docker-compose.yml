@@ -1,0 +1,21 @@
+services:
+  app:
+    image: resenas-ai:0.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8501:8501"
+    environment:
+      RESENAS_SIN_MODELO: "1"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+      HOME: /tmp
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

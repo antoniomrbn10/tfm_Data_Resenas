@@ -15,6 +15,12 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _public_text_fingerprint(path: Path) -> tuple[str, int]:
+    """Hash público estable entre Windows y Linux (normaliza finales de línea)."""
+    content = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(content).hexdigest(), len(content)
+
+
 def public_manifest(root: Path, relative_paths: list[str]) -> dict:
     """Construye un manifiesto solo desde una lista explícita de archivos públicos."""
     files = []
@@ -24,7 +30,8 @@ def public_manifest(root: Path, relative_paths: list[str]) -> dict:
             raise ValueError(f"Ruta fuera del repositorio: {relative}")
         if not path.is_file():
             raise FileNotFoundError(f"No existe el archivo público versionado: {relative}")
-        files.append({"path": relative.replace("\\", "/"), "sha256": sha256_file(path), "bytes": path.stat().st_size})
+        digest, size = _public_text_fingerprint(path)
+        files.append({"path": relative.replace("\\", "/"), "sha256": digest, "bytes": size})
     aggregate = hashlib.sha256(
         "\n".join(f"{item['path']}:{item['sha256']}" for item in files).encode("utf-8")
     ).hexdigest()

@@ -10,6 +10,10 @@ autorización de sus propietarios.
 ```text
 .
 ├── .gitignore                         # excluye datos reales, entornos, cachés y secretos
+├── .dockerignore                      # excluye datos privados y archivos no necesarios
+├── .github/workflows/quality-gate.yml # CI con lint, tests y escaneos
+├── Dockerfile                         # imagen multi-stage, usuario no root y health check
+├── docker-compose.yml                 # servicio de demo en Streamlit
 ├── README.md                          # uso, instalación, privacidad y pruebas
 ├── pyproject.toml                     # metadatos, dependencias fijadas y comandos CLI
 ├── requirements.txt                   # conjunto completo de dependencias fijadas
@@ -35,9 +39,7 @@ autorización de sus propietarios.
 │   ├── test_pipeline.py               # ETL, anonimización y hold-out determinista
 │   ├── test_scoring.py                # scoring con scorer sintético y linaje de datos
 │   ├── test_data_contract.py          # campos, rangos, esquema y coherencia
-│   ├── test_data_version.py           # hashes e integridad sin datos reales
-│   ├── test_model_registry.py         # versión activa y firma
-│   └── test_evaluation_tracking.py    # métricas agregadas
+│   └── test_data_version.py           # hashes e integridad sin datos reales
 ├── notebooks/
 │   ├── 02_datos.ipynb                 # exploración de datos
 │   └── 03_evaluacion.ipynb            # evaluación comparativa de sistemas
@@ -227,6 +229,46 @@ El ejemplo contiene solo reseñas inventadas. La inferencia carga una vez el
 modelo fijado en `models/registry.json` para procesar el lote completo. Los CSV
 de salida están excluidos por `.gitignore`; no publiques entradas ni predicciones
 que contengan reseñas reales.
+
+## CI y quality gate
+
+`.github/workflows/quality-gate.yml` se ejecuta en cada push, pull request y
+también puede lanzarse manualmente desde GitHub Actions. Instala el extra `dev`,
+ejecuta Ruff y pytest con cobertura mínima del 60 %, valida el manifiesto
+sintético y hace un smoke check del contrato batch con un scorer sustituto para
+no descargar los pesos del modelo durante CI. También construye la imagen Docker.
+Además ejecuta `pip-audit` como
+informe no bloqueante y bloquea si `detect-secrets` encuentra posibles secretos.
+
+No se ejecuta entrenamiento en CI: el proyecto no ajusta un modelo propio. El
+flujo de trabajo es subir cambios en una rama y revisar el resultado de Actions;
+al abrir un pull request, el gate vuelve a ejecutarse. GitHub solo impedirá
+integrar cambios con el gate rojo si el repositorio activa protección de rama y
+exige el status check `quality`.
+
+## Docker
+
+La imagen ejecuta la interfaz Streamlit con el dataset sintético de demostración,
+como usuario no root y con el health check `/_stcore/health`. El `.dockerignore`
+excluye explícitamente Bronze, la base SQLite y el fingerprint privado. El
+contenedor no incluye ni monta datos reales y desactiva el modelo de texto para
+que el arranque no descargue pesos.
+
+```bash
+docker compose up --build -d
+docker compose ps
+curl http://localhost:8501/_stcore/health
+```
+
+Abre `http://localhost:8501` para ver la app de demo. Para detenerla:
+
+```bash
+docker compose down
+```
+
+El workflow de CI construye la imagen en cada push y pull request. Para impedir
+la integración de un cambio cuya imagen no construye, exige también el status
+check `quality` en la protección de rama de GitHub.
 
 ## Datos y privacidad
 

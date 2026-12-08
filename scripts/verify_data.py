@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from data_version import public_manifest, verify_public_manifest
+from data_version import public_manifest, verify_public_manifest  # noqa: E402
 
 
 PUBLIC_FILES = [

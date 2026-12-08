@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from data_version import write_private_manifest
+from data_version import write_private_manifest  # noqa: E402
 
 
 def main() -> None:
