@@ -96,7 +96,9 @@ def load() -> pd.DataFrame:
 
 st.set_page_config(page_title="Reseñas AI", layout="wide")
 ss = st.session_state
-ss.setdefault("sel", None); ss.setdefault("atendidas", set()); ss.setdefault("descartadas", set())
+ss.setdefault("sel", None)
+ss.setdefault("atendidas", set())
+ss.setdefault("descartadas", set())
 
 df = load()
 df["nivel"] = np.where(df.review_id.isin(ss.descartadas), "ninguna", df.alert_level)
@@ -110,7 +112,9 @@ if scorer is None:
 
 alta, rev, nada = (df[df.nivel == n].to_dict("records") for n in ("alta", "revisar", "ninguna"))
 k1, k2, k3 = st.columns(3)
-k1.metric("Atender primero", len(alta)); k2.metric("Echar un vistazo", len(rev)); k3.metric("Sin aviso", len(nada))
+k1.metric("Atender primero", len(alta))
+k2.metric("Echar un vistazo", len(rev))
+k3.metric("Sin aviso", len(nada))
 if ss.sel is None and (alta or rev):
     ss.sel = (alta or rev)[0]["review_id"]
 
@@ -126,14 +130,17 @@ def tarjeta(r, nivel):
         score = f" · puntuación del texto {r['text_score']:.2f}" if pd.notna(r["text_score"]) else ""
         st.caption(f"{r['created_at']}{score}" + (" · aviso secundario" if nivel == "revisar" else ""))
         if st.button("Abrir", key=f"open_{r['review_id']}"):
-            ss.sel = r["review_id"]; st.rerun()
+            ss.sel = r["review_id"]
+            st.rerun()
 
 
 with izq:
-    st.subheader("Atender primero"); st.caption("Valoración de 1 a 3 estrellas")
+    st.subheader("Atender primero")
+    st.caption("Valoración de 1 a 3 estrellas")
     for r in alta:
         tarjeta(r, "alta")
-    st.subheader("Echar un vistazo"); st.caption("4-5 estrellas, pero el texto sugiere una queja")
+    st.subheader("Echar un vistazo")
+    st.caption("4-5 estrellas, pero el texto sugiere una queja")
     for r in rev:
         tarjeta(r, "revisar")
     if not (alta or rev):
@@ -189,11 +196,14 @@ with der:
         a1, a2, _ = st.columns([1.3, 1.1, 2])
         if r["review_id"] in ss.atendidas:
             if a1.button("Deshacer «atendida»"):
-                ss.atendidas.discard(r["review_id"]); st.rerun()
+                ss.atendidas.discard(r["review_id"])
+                st.rerun()
         elif a1.button("Marcar como atendida", type="primary"):
-            ss.atendidas.add(r["review_id"]); st.rerun()
+            ss.atendidas.add(r["review_id"])
+            st.rerun()
         if nivel != "ninguna" and a2.button("Descartar aviso"):
-            ss.descartadas.add(r["review_id"]); st.rerun()
+            ss.descartadas.add(r["review_id"])
+            st.rerun()
         st.caption("Esta pantalla no publica nada en Google: copie la respuesta y péguela en su ficha. "
                    "«Atendida» solo cambia el estado aquí y se puede deshacer.")
         st.info("**Cómo leer los avisos.** «Alta» es el aviso principal (1 a 3 estrellas). «Revisar» es secundario: el "
