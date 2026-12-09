@@ -1,9 +1,6 @@
 # Reseñas AI
 
-Aplicación de apoyo para clasificar reseñas de clientes, priorizar las que
-requieren atención humana y preparar borradores que una persona revisa antes de
-publicar. Caso de partida: Cortijo Vistalegre (Cazalla de la Sierra), con
-autorización de sus propietarios.
+Agente que clasifica las reseñas de clientes de un negocio, avisa de las que requieren atención humana y prepara borradores de respuesta que una persona revisa antes de publicar. Caso de partida: el restaurante Cortijo Vistalegre (Cazalla de la Sierra), con autorización de los propietarios.
 
 ## Estructura del repositorio
 
